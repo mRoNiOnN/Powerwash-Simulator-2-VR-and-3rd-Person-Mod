@@ -41,7 +41,6 @@ There's full individual finger tracking and a custom control configuration to ta
 - VR settings don't interfere with flatscreen settings
 - A clipboard is located on your dominant hand's back where you can see uncompleted tasks
 - Smooth camera option
-- Third person view for flatscreen play (Settings > General > Third Person)
 - Limited support for players without the mod
 - Left handed mode
 - Control Presets
