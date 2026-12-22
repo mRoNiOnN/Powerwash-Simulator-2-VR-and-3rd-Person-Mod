@@ -49,6 +49,19 @@ internal static class Patches
             nameof(BeforeRenderScaleSet), "UniversalRenderPipelineAsset.renderScale (set)");
     }
 
+    // Flat-screen third person: needed with or without VR in the session.
+    internal static void InstallThirdPerson(HarmonyLib.Harmony harmony, MelonLogger.Instance log)
+    {
+        Postfix(harmony, log, Find(typeof(PlayerCameraController), "OnPlayerCameraPreRender", null),
+            nameof(ThirdPersonPreRender), "PlayerCameraController.OnPlayerCameraPreRender (third person)");
+        Prefix(harmony, log, Find(typeof(PlayerCameraController), "OnPlayerCameraPostRender", null),
+            nameof(ThirdPersonPostRender), "PlayerCameraController.OnPlayerCameraPostRender (third person)");
+    }
+
+    private static void ThirdPersonPreRender(PlayerCameraController __instance) => ThirdPerson.PreRender(__instance);
+
+    private static void ThirdPersonPostRender(PlayerCameraController __instance) => ThirdPerson.PostRender(__instance);
+
     internal static void Install(HarmonyLib.Harmony harmony, MelonLogger.Instance log)
     {
         patchLog = log;

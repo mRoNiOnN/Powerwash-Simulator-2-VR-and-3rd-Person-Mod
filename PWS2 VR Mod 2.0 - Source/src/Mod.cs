@@ -100,6 +100,8 @@ public sealed class Mod : MelonMod
         });
         Application.add_onBeforeRender(bodyBeforeRender);
         vrSettings = new VrSettings(LoggerInstance);
+        thirdPerson = new ThirdPerson(LoggerInstance, settings);
+        Patches.InstallThirdPerson(HarmonyInstance, LoggerInstance);
         if (settings.AutoDetectSteamVR && !SteamVrRunning())
         {
             inert = true;
@@ -190,8 +192,12 @@ public sealed class Mod : MelonMod
         if (session is not null && session.RuntimeEnded && !closeSent)
             CloseGame();
 
+        try { thirdPerson.Update(running); } catch (Exception e) { Report("Third person", e); }
+        if (running)
+            flatSettings.HideForVr();
+
         // Without VR (Auto Detect found no SteamVR, or VR did not start): the
-        // game's settings get the Auto Detect SteamVR row.
+        // game's settings get the Auto Detect SteamVR and Third Person rows.
         if (inert || !running)
         {
             try { flatSettings.Update(settings); } catch (Exception e) { Report("Settings", e); }
@@ -501,6 +507,7 @@ public sealed class Mod : MelonMod
     }
 
     private VrSettings vrSettings = null!;
+    private ThirdPerson thirdPerson = null!;
     private SmoothCamera smoothCamera = null!;
     private Clipboard clipboard = null!;
     private readonly PalmLine palmLine = new();

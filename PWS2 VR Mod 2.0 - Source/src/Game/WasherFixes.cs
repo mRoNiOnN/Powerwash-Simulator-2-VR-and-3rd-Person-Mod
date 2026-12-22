@@ -692,7 +692,7 @@ internal sealed class WasherFixes
             set.Add(renderer.GetInstanceID());
     }
 
-    private static bool UnderNozzle(Transform node, Transform stop)
+    internal static bool UnderNozzle(Transform node, Transform stop)
     {
         for (var current = node; current is not null && current != null && current.Pointer != stop.Pointer;
              current = current.parent)

@@ -39,6 +39,10 @@ internal sealed class Settings
     private readonly MelonPreferences_Entry<bool> physicalAttachments;
     private readonly MelonPreferences_Entry<bool> autoDetectSteamVr;
     private readonly MelonPreferences_Entry<int> controlPreset;
+    private readonly MelonPreferences_Entry<bool> thirdPerson;
+    private readonly MelonPreferences_Entry<float> thirdPersonDistance;
+    private readonly MelonPreferences_Entry<float> thirdPersonSide;
+    private readonly MelonPreferences_Entry<float> thirdPersonHeight;
     private readonly MelonPreferences_Entry<bool> smoothCamera;
     private readonly MelonPreferences_Entry<float> smoothCameraFov;
     private readonly MelonPreferences_Entry<float> smoothCameraSmoothing;
@@ -115,6 +119,11 @@ internal sealed class Settings
         smoothTurnSpeed = c.CreateEntry("SmoothTurnSpeed", 120f, description: "Degrees per second at full stick.");
         swapHandButtons = c.CreateEntry("SwapHandButtons", false,
             description: "Face buttons swapped between the controllers (pause on the right, jump on the left...).");
+        thirdPerson = c.CreateEntry("ThirdPerson", false,
+            description: "Third-person view when not in VR.");
+        thirdPersonDistance = c.CreateEntry("ThirdPersonDistance", 2.0f, description: "Third person: metres behind your head.");
+        thirdPersonSide = c.CreateEntry("ThirdPersonSide", 0.55f, description: "Third person: metres to the right (negative: left).");
+        thirdPersonHeight = c.CreateEntry("ThirdPersonHeight", 0.15f, description: "Third person: metres above your eyes.");
         smoothCamera = c.CreateEntry("SmoothCamera", false,
             description: "The desktop window shows a separate, smoothed camera instead of the right eye (costs a third render).");
         smoothCameraFov = c.CreateEntry("SmoothCameraFov", 110f, description: "Field of view of the smooth camera.");
@@ -221,6 +230,11 @@ internal sealed class Settings
     internal float SnapAngle => snapAngle.Value;
     internal float SmoothTurnSpeed => smoothTurnSpeed.Value;
     internal bool SwapHandButtons => swapHandButtons.Value;
+    internal bool ThirdPerson => thirdPerson.Value;
+    internal void SetThirdPerson(bool value) => Save(thirdPerson, value);
+    internal float ThirdPersonDistance => Mathf.Clamp(thirdPersonDistance.Value, 0.8f, 5f);
+    internal float ThirdPersonSide => Mathf.Clamp(thirdPersonSide.Value, -1.5f, 1.5f);
+    internal float ThirdPersonHeight => Mathf.Clamp(thirdPersonHeight.Value, -0.5f, 1.5f);
     internal bool SmoothCamera => smoothCamera.Value;
     internal float SmoothCameraFov => smoothCameraFov.Value;
     internal float SmoothCameraSmoothing => smoothCameraSmoothing.Value;

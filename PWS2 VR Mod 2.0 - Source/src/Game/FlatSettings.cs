@@ -10,23 +10,56 @@ using UnityEngine;
 namespace PowerWashVR.Game;
 
 // Without VR (SteamVR not running, or no headset), the game's own settings
-// keep one row of the mod's: "Auto Detect SteamVR", first on the General page. It is a copy of one of the game's toggle rows with its setting
-// binding removed; the mouse or pad toggles it as usual and the value is read
-// back here twice a second.
+// keep two rows of the mod's, first on the General page: "Auto Detect SteamVR"
+// and "Third Person". Each is a copy of one of the game's toggle rows with its
+// setting binding removed; the mouse or pad toggles it as usual and the value
+// is read back here twice a second.
 internal sealed class FlatSettings
 {
     private const string Label = "Auto Detect SteamVR";
 
     private readonly MelonLogger.Instance log;
-    private GameObject? row;
-    private UnityEngine.UI.Toggle? toggle;
-    private TextMeshProUGUI? text;
     private float nextCheck;
-    private bool built;
+
+    private sealed class ToggleRow
+    {
+        internal string Label = "";
+        internal string Note = "";
+        internal Func<Settings, bool> Get = null!;
+        internal Action<Settings, bool> Set = null!;
+        internal GameObject? Row;
+        internal UnityEngine.UI.Toggle? Toggle;
+        internal TextMeshProUGUI? Text;
+        internal float LastFlip = -1f;
+        internal bool Failed;
+    }
+
+    // In the order they appear.
+    private readonly ToggleRow[] toggles =
+    {
+        new()
+        {
+            Label = "Auto Detect SteamVR", Note = " (takes effect next start)",
+            Get = s => s.AutoDetectSteamVR, Set = (s, value) => s.SetAutoDetectSteamVR(value),
+        },
+        new()
+        {
+            Label = "Third Person",
+            Get = s => s.ThirdPerson, Set = (s, value) => s.SetThirdPerson(value),
+        },
+    };
 
     internal FlatSettings(MelonLogger.Instance log)
     {
         this.log = log;
+    }
+
+    // Third person is for flat play only: its row is put away in VR.
+    internal void HideForVr()
+    {
+        var row = toggles[1].Row;
+        if (row is not null && row != null && row.activeSelf)
+            row.SetActive(false);
     }
 
     // FSR 1 for flat play: a dropdown first on the game's Video page, off
@@ -170,15 +203,18 @@ internal sealed class FlatSettings
 
     internal void Update(Settings settings)
     {
-        // Clicks: the copied row lost the game's click handling with its
+        // Clicks: a copied row lost the game's click handling with its
         // setting binding, so a click on the row (anywhere on it) flips the
         // value here.
-        if (row is not null && row != null && row.activeInHierarchy)
+        foreach (var item in toggles)
         {
+            var row = item.Row;
+            if (row is null || row == null || !row.activeInHierarchy)
+                continue;
             try
             {
-                if (UnityEngine.Input.GetMouseButtonDown(0) && Over(UnityEngine.Input.mousePosition))
-                    Flip(settings);
+                if (UnityEngine.Input.GetMouseButtonDown(0) && Over(row, UnityEngine.Input.mousePosition))
+                    Flip(item, settings);
             }
             catch
             {
@@ -203,64 +239,75 @@ internal sealed class FlatSettings
             }
         }
 
-        try
+        foreach (var item in toggles)
         {
-            if (row is not null && row != null)
+            try
             {
-                if (text is not null && text != null && text.text != Label)
-                    text.text = Label;
-                if (toggle is not null && toggle != null && Time.unscaledTime - lastFlip < 0.6f)
-                {
-                    // Just flipped by a click here: the toggle shows that.
-                    if (toggle.isOn != settings.AutoDetectSteamVR)
-                        toggle.SetIsOnWithoutNotify(settings.AutoDetectSteamVR);
-                }
-                else if (toggle is not null && toggle != null && toggle.isOn != settings.AutoDetectSteamVR)
-                {
-                    // Toggled by the toggle's own click (pad or mouse).
-                    settings.SetAutoDetectSteamVR(toggle.isOn);
-                    log.Msg($"settings: {Label} -> {(toggle.isOn ? "On" : "Off")} (takes effect next start)");
-                }
-
-                First();
-                return;
+                Sync(item, settings);
             }
+            catch (Exception exception)
+            {
+                if (!item.Failed)
+                {
+                    item.Failed = true;
+                    log.Msg($"settings: {item.Label} row not added ({exception.GetType().Name}: {exception.Message})");
+                }
+            }
+        }
+    }
 
+    private void Sync(ToggleRow item, Settings settings)
+    {
+        var row = item.Row;
+        if (row is null || row == null)
+        {
             // Only while the General page (one of its rows) is on screen.
             var anchor = GeneralRow();
-
-            if (anchor is null)
-                return;
-            Build(anchor, settings);
+            if (anchor is not null)
+                Build(item, anchor, settings);
+            return;
         }
-        catch (Exception exception)
+
+        if (!row.activeSelf)
+            row.SetActive(true);
+        var text = item.Text;
+        if (text is not null && text != null && text.text != item.Label)
+            text.text = item.Label;
+
+        var toggle = item.Toggle;
+        var value = item.Get(settings);
+        if (toggle is not null && toggle != null && toggle.isOn != value)
         {
-            if (!built)
+            // Just flipped by a click here: the toggle shows that.
+            if (Time.unscaledTime - item.LastFlip < 0.6f)
+                toggle.SetIsOnWithoutNotify(value);
+            else
             {
-                built = true;
-                log.Msg($"settings: {Label} row not added ({exception.GetType().Name}: {exception.Message})");
+                // Toggled by the toggle's own click (pad or mouse).
+                item.Set(settings, toggle.isOn);
+                log.Msg($"settings: {item.Label} -> {(toggle.isOn ? "On" : "Off")}{item.Note}");
             }
         }
+
+        First(row);
     }
 
-    private float lastFlip = -1f;
-
-    private void Flip(Settings settings)
+    private void Flip(ToggleRow item, Settings settings)
     {
         // One click may also reach the toggle itself: one flip per click.
-        if (Time.unscaledTime - lastFlip < 0.2f)
+        if (Time.unscaledTime - item.LastFlip < 0.2f)
             return;
-        lastFlip = Time.unscaledTime;
-        var value = !settings.AutoDetectSteamVR;
-        settings.SetAutoDetectSteamVR(value);
-        if (toggle is not null && toggle != null)
+        item.LastFlip = Time.unscaledTime;
+        var value = !item.Get(settings);
+        item.Set(settings, value);
+        if (item.Toggle is { } toggle && toggle != null)
             toggle.SetIsOnWithoutNotify(value);
-        log.Msg($"settings: {Label} -> {(value ? "On" : "Off")} (takes effect next start)");
+        log.Msg($"settings: {item.Label} -> {(value ? "On" : "Off")}{item.Note}");
     }
 
-    private bool Over(Vector3 screen)
+    private static bool Over(GameObject row, Vector3 screen)
     {
-        var rect = row!.transform.TryCast<RectTransform>();
+        var rect = row.transform.TryCast<RectTransform>();
         if (rect is null)
             return false;
         var canvas = row.GetComponentInParent<Canvas>();
@@ -269,10 +316,10 @@ internal sealed class FlatSettings
         return RectTransformUtility.RectangleContainsScreenPoint(rect, new Vector2(screen.x, screen.y), camera);
     }
 
-    // First on the General page: before every other setting row there.
-    private void First()
+    // First on the General page: before every one of the game's rows there.
+    private static void First(GameObject row)
     {
-        var parent = row!.transform.parent;
+        var parent = row.transform.parent;
         if (parent is null)
             return;
         var first = -1;
@@ -292,7 +339,7 @@ internal sealed class FlatSettings
             row.transform.SetSiblingIndex(first);
     }
 
-    private void Build(SettingUIElement anchor, Settings settings)
+    private void Build(ToggleRow item, SettingUIElement anchor, Settings settings)
     {
         SettingToggle? template = null;
         var all = Resources.FindObjectsOfTypeAll(Il2CppType.Of<SettingToggle>());
@@ -315,10 +362,10 @@ internal sealed class FlatSettings
         try
         {
             var copy = UnityEngine.Object.Instantiate(template.gameObject, holder.transform, false);
-            copy.name = $"PowerWashVR {Label}";
+            copy.name = $"PowerWashVR {item.Label}";
             var element = copy.GetComponent<SettingUIElement>();
-            text = element?.m_option?.GetComponent<TextMeshProUGUI>();
-            toggle = element?.TryCast<SettingToggle>()?.m_toggle;
+            var text = element?.m_option?.GetComponent<TextMeshProUGUI>();
+            var toggle = element?.TryCast<SettingToggle>()?.m_toggle;
             var bound = copy.GetComponentsInChildren<SettingUIElement>(true);
             for (var index = 0; bound is not null && index < bound.Length; index++)
                 UnityEngine.Object.DestroyImmediate(bound[index]);
@@ -330,17 +377,18 @@ internal sealed class FlatSettings
             copy.transform.SetSiblingIndex(anchor.transform.GetSiblingIndex() + 1);
             copy.SetActive(true);
             if (text is not null && text != null)
-                text.text = Label;
+                text.text = item.Label;
             if (toggle is not null && toggle != null)
             {
                 toggle.interactable = true;
-                toggle.SetIsOnWithoutNotify(settings.AutoDetectSteamVR);
+                toggle.SetIsOnWithoutNotify(item.Get(settings));
             }
 
-            row = copy;
-            built = true;
-            First();
-            log.Msg($"settings: \"{Label}\" added to the game's General settings (copied from \"{template.name}\")");
+            item.Row = copy;
+            item.Text = text;
+            item.Toggle = toggle;
+            First(copy);
+            log.Msg($"settings: \"{item.Label}\" added to the game's General settings (copied from \"{template.name}\")");
         }
         finally
         {
