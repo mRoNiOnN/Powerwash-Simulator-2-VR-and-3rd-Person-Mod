@@ -1,0 +1,11 @@
+C:\Users\henry\Documents\GitHub\Powerwash-Simulator-2-VR-and-3rd-Person-Mod\PWS2 VR Mod 2.0 - Source\bin\Release\net6.0\PowerWashVR.deps.json
+C:\Users\henry\Documents\GitHub\Powerwash-Simulator-2-VR-and-3rd-Person-Mod\PWS2 VR Mod 2.0 - Source\bin\Release\net6.0\PowerWashVR.dll
+C:\Users\henry\Documents\GitHub\Powerwash-Simulator-2-VR-and-3rd-Person-Mod\PWS2 VR Mod 2.0 - Source\obj\Release\net6.0\PowerWashVR.csproj.AssemblyReference.cache
+C:\Users\henry\Documents\GitHub\Powerwash-Simulator-2-VR-and-3rd-Person-Mod\PWS2 VR Mod 2.0 - Source\obj\Release\net6.0\PowerWashVR.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\henry\Documents\GitHub\Powerwash-Simulator-2-VR-and-3rd-Person-Mod\PWS2 VR Mod 2.0 - Source\obj\Release\net6.0\PowerWashVR.AssemblyInfoInputs.cache
+C:\Users\henry\Documents\GitHub\Powerwash-Simulator-2-VR-and-3rd-Person-Mod\PWS2 VR Mod 2.0 - Source\obj\Release\net6.0\PowerWashVR.AssemblyInfo.cs
+C:\Users\henry\Documents\GitHub\Powerwash-Simulator-2-VR-and-3rd-Person-Mod\PWS2 VR Mod 2.0 - Source\obj\Release\net6.0\PowerWashVR.csproj.CoreCompileInputs.cache
+C:\Users\henry\Documents\GitHub\Powerwash-Simulator-2-VR-and-3rd-Person-Mod\PWS2 VR Mod 2.0 - Source\obj\Release\net6.0\PowerWashVR.sourcelink.json
+C:\Users\henry\Documents\GitHub\Powerwash-Simulator-2-VR-and-3rd-Person-Mod\PWS2 VR Mod 2.0 - Source\obj\Release\net6.0\PowerWashVR.dll
+C:\Users\henry\Documents\GitHub\Powerwash-Simulator-2-VR-and-3rd-Person-Mod\PWS2 VR Mod 2.0 - Source\obj\Release\net6.0\refint\PowerWashVR.dll
+C:\Users\henry\Documents\GitHub\Powerwash-Simulator-2-VR-and-3rd-Person-Mod\PWS2 VR Mod 2.0 - Source\obj\Release\net6.0\ref\PowerWashVR.dll

@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "rZ4o3ijrQ+Y=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\henry\\Documents\\GitHub\\Powerwash-Simulator-2-VR-and-3rd-Person-Mod\\PWS2 VR Mod 2.0 - Source\\PowerWashVR.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\henry\\.nuget\\packages\\microsoft.netcore.app.ref\\6.0.36\\microsoft.netcore.app.ref.6.0.36.nupkg.sha512",
+    "C:\\Users\\henry\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\6.0.36\\microsoft.windowsdesktop.app.ref.6.0.36.nupkg.sha512",
+    "C:\\Users\\henry\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\6.0.36\\microsoft.aspnetcore.app.ref.6.0.36.nupkg.sha512"
+  ],
+  "logs": []
+}
